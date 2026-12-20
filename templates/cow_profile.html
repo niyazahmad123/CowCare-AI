@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cow Profile | COWCARE AI</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f7f2;
+            color: #263b30;
+        }
+
+        header {
+            background: #176b3a;
+            color: white;
+            padding: 25px 5%;
+        }
+
+        nav {
+            background: white;
+            padding: 16px 5%;
+        }
+
+        nav a {
+            color: #176b3a;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #00000012;
+        }
+
+        .profile {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 30px;
+        }
+
+        .photo {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 12px;
+            background: #e8f3e9;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .detail {
+            padding: 15px;
+            background: #f1f7f2;
+            border-radius: 8px;
+        }
+
+        .detail strong {
+            display: block;
+            color: #176b3a;
+            margin-bottom: 8px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 7px;
+            padding: 12px 20px;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .edit {
+            background: #176b3a;
+            color: white;
+        }
+
+        .back {
+            background: #e7f1e8;
+            color: #176b3a;
+        }
+
+        .delete {
+            background: #b42318;
+            color: white;
+        }
+
+        @media (max-width: 650px) {
+            .profile {
+                grid-template-columns: 1fr;
+            }
+
+            .details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🐄 COWCARE AI</h1>
+    <p>Smart Cow Breed & Health Management System</p>
+</header>
+
+<nav>
+    <a href="{{ url_for('cows') }}">← Back to All Cows</a>
+</nav>
+
+<main class="container">
+
+    <h2>🐄 Cow Profile</h2>
+
+    <div class="profile">
+
+        <div>
+            {% if cow['photo_filename'] %}
+                <img
+                    class="photo"
+                    src="{{ url_for('static', filename='uploads/' + cow['photo_filename']) }}"
+                    alt="Cow photograph"
+                >
+            {% else %}
+                <div class="photo"
+                     style="display:flex;align-items:center;justify-content:center">
+                    <span>No photograph uploaded</span>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="details">
+
+            <div class="detail">
+                <strong>Cow ID</strong>
+                {{ cow['cow_code'] or cow['id'] }}
+            </div>
+
+            <div class="detail">
+                <strong>Cow Name</strong>
+                {{ cow['cow_name'] }}
+            </div>
+
+            <div class="detail">
+                <strong>Breed</strong>
+                {{ cow['breed'] or 'Not specified' }}
+            </div>
+
+            <div class="detail">
+                <strong>Gender</strong>
+                {{ cow['gender'] or 'Not specified' }}
+            </div>
+
+            <div class="detail">
+                <strong>Date of Birth</strong>
+                {{ cow['date_of_birth'] or 'Not specified' }}
+            </div>
+
+            <div class="detail">
+                <strong>Age</strong>
+                {{ cow['age'] if cow['age'] is not none else 'Not specified' }}
+                {% if cow['age'] is not none %} years{% endif %}
+            </div>
+
+            {% if role == 'admin' and cow['owner_name'] is defined %}
+                <div class="detail">
+                    <strong>Owner</strong>
+                    {{ cow['owner_name'] or 'Not assigned' }}
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <div class="actions">
+
+        <a class="btn edit"
+           href="{{ url_for('edit_cow', cow_id=cow['id']) }}">
+            Edit Cow
+        </a>
+
+        <a class="btn back"
+           href="{{ url_for('cows') }}">
+            Back to All Cows
+        </a>
+
+        <form
+            method="POST"
+            action="{{ url_for('delete_cow', cow_id=cow['id']) }}"
+            onsubmit="return confirm('Are you sure you want to permanently delete this cow?');">
+
+            <button class="btn delete" type="submit">
+                Delete Cow
+            </button>
+
+        </form>
+
+    </div>
+
+</main>
+
+</body>
+</html>

@@ -1,0 +1,396 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container">
+    {% with messages = get_flashed_messages() %}
+    {% for message in messages %}
+        <div class="upload-message">{{ message }}</div>
+    {% endfor %}
+{% endwith %}
+
+    <h1>❤️ COWCARE AI - Health Centre</h1>
+    <p>Monitor and manage the health information of all registered cows.</p>
+
+    
+
+<!-- HEALTH CENTRE STATISTICS -->
+<section class="dashboard-stats">
+
+    <h2>📊 Health Statistics Overview</h2>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>🐄 Total Cows</h3>
+            <p>{{ total_cows }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>💚 Healthy Cows</h3>
+            <p>{{ healthy_cows }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>👀 Under Observation</h3>
+            <p>{{ observation_cows }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>⚠️ Needs Veterinary Attention</h3>
+            <p>{{ attention_cows }}</p>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- BREED DISTRIBUTION CHART -->
+<section class="card" style="margin: 25px 0; padding: 20px;">
+    <h2>🐄 Cow Breed Distribution</h2>
+    <p>Number of registered cows in each breed.</p>
+
+    <div style="max-width: 650px; height: 350px; margin: auto;">
+        <canvas id="breedChart"></canvas>
+    </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+const labels = JSON.parse('{{ breed_labels | tojson | safe }}');
+const values = JSON.parse('{{ breed_values | tojson | safe }}');
+    const canvas = document.getElementById("breedChart");
+
+    new Chart(canvas, {
+        type: "doughnut",
+
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Number of Cows",
+                data: values,
+                borderWidth: 2
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    position: "right"
+                },
+
+                tooltip: {
+                    enabled: true
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+<!-- HEALTH CONDITION DISTRIBUTION -->
+<section class="card" style="margin: 25px 0; padding: 20px;">
+    <h2>❤️ Health Condition Distribution</h2>
+    <p>Distribution of cows by their recorded health condition.</p>
+
+    <div style="max-width: 650px; height: 350px; margin: auto;">
+        <canvas
+            id="healthChart"
+            data-labels='{{ ["Healthy", "Under Observation", "Needs Veterinary Attention"] | tojson | forceescape }}'
+            data-values='{{ [healthy_cows, observation_cows, attention_cows] | tojson | forceescape }}'>
+        </canvas>
+    </div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const canvas = document.getElementById("healthChart");
+
+    const labels = JSON.parse(canvas.dataset.labels);
+    const values = JSON.parse(canvas.dataset.values);
+
+    new Chart(canvas, {
+        type: "doughnut",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Number of Cows",
+                data: values,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: "right"
+                }
+            }
+        }
+    });
+
+});
+</script>
+
+
+
+
+    <!-- Cow Overview -->
+
+<div class="overview-heading">
+    <h2>🐄 Cow Health Overview</h2>
+
+    <div style="display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+        <span>Total Registered Cows: {{ cows|length }}</span>
+
+        <a href="{{ url_for('export_cows') }}"
+           style="background: #198754; color: white; padding: 10px 16px;
+                  border-radius: 6px; text-decoration: none; font-weight: bold;">
+            ⬇ Download Excel
+        </a>
+    </div>
+</div>
+    {% if cows %}
+ <!-- SEARCH AND FILTER CONTROLS -->
+<div class="card" style="padding: 18px; margin-bottom: 20px;">
+
+    <h3>🔍 Search and Filter Cows</h3>
+
+    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+
+        <input
+            type="text"
+            id="cowSearch"
+            placeholder="Search by Cow Name or Cow ID..."
+            style="padding: 10px; flex: 2; min-width: 220px;"
+        >
+
+        <select id="breedFilter"
+                style="padding: 10px; flex: 1; min-width: 160px;">
+            <option value="">All Breeds</option>
+        </select>
+
+        <select id="healthFilter"
+                style="padding: 10px; flex: 1; min-width: 180px;">
+            <option value="">All Health Conditions</option>
+            <option value="Healthy">Healthy</option>
+            <option value="Under Observation">Under Observation</option>
+            <option value="Needs Veterinary Attention">Needs Veterinary Attention</option>
+            <option value="Not Assessed">Not Assessed</option>
+        </select>
+
+        <button type="button" onclick="resetCowFilters()">
+            Reset Filters
+        </button>
+
+    </div>
+
+    <p id="cowResultCount"></p>
+
+</div>   
+
+    <div class="table-wrapper">
+        <table class="cow-table">
+
+            <thead>
+                <tr>
+                    <th>Cow Name</th>
+                    <th>Cow ID</th>
+                    <th>Breed</th>
+                    <th>Health Condition</th>
+                    <th>Rating</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for cow in cows %}
+                <tr>
+                    <td>{{ cow.cow_name }}</td>
+
+                    <td>{{ cow.cow_code or cow.id }}</td>
+
+                    <td>{{ cow.breed or 'Not specified' }}</td>
+
+                    <td>
+                        {% if cow.health_condition %}
+                            {{ cow.health_condition }}
+                        {% else %}
+                            Not Assessed
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if cow.star_rating > 0 %}
+                            {% for star in range(cow.star_rating) %}
+                                ⭐
+                            {% endfor %}
+                        {% else %}
+                            Not Rated
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <a class="view-button"
+                           href="/health/cow/{{ cow.id }}">
+                            View All
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    {% else %}
+
+        <div class="empty-message">
+            <h3>No cows registered yet.</h3>
+            <p>Register cows from the All Cows section to get started.</p>
+        </div>
+
+    {% endif %}
+
+    <p class="back-link">
+        <a href="{{ url_for('dashboard') }}">← Back to Dashboard</a>
+    </p>
+
+</div>
+
+<style>
+
+.view-button {
+    background: #26734d;
+    color: white;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    cursor: pointer;
+}
+.overview-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 30px 0 15px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.cow-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+.cow-table th,
+.cow-table td {
+    padding: 14px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+.cow-table th {
+    background: #26734d;
+    color: white;
+}
+
+.cow-table tr:nth-child(even) {
+    background: #f1f8f3;
+}
+
+.view-button:hover {
+    background: #195c3b;
+}
+
+.empty-message {
+    background: #fff8e5;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.back-link {
+    margin-top: 25px;
+}
+
+</style>
+</style>
+
+<script>
+    // Paste the complete JavaScript code here
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("cowSearch");
+    const breedFilter = document.getElementById("breedFilter");
+    const healthFilter = document.getElementById("healthFilter");
+    const resultCount = document.getElementById("cowResultCount");
+
+    const rows = document.querySelectorAll(".cow-table tbody tr");
+
+    function filterCows() {
+        const search = searchInput.value.toLowerCase().trim();
+        const breed = breedFilter.value;
+        const health = healthFilter.value.toLowerCase();
+
+        let count = 0;
+
+        rows.forEach(row => {
+            const name = row.cells[0].textContent.toLowerCase();
+            const id = row.cells[1].textContent.toLowerCase();
+            const cowBreed = row.cells[2].textContent.trim().toLowerCase();
+            const cowHealth = row.cells[3].textContent.trim().toLowerCase();
+
+            const matchesSearch =
+                name.includes(search) || id.includes(search);
+
+            const matchesBreed =
+                !breed || cowBreed === breed;
+
+            const matchesHealth =
+                !health || cowHealth === health;
+
+            const show =
+                matchesSearch && matchesBreed && matchesHealth;
+
+            row.style.display = show ? "" : "none";
+
+            if (show) count++;
+        });
+
+        resultCount.textContent =
+            "Showing " + count + " of " + rows.length + " cows";
+    }
+
+    searchInput.addEventListener("input", filterCows);
+    breedFilter.addEventListener("change", filterCows);
+    healthFilter.addEventListener("change", filterCows);
+
+    window.resetCowFilters = function () {
+        searchInput.value = "";
+        breedFilter.value = "";
+        healthFilter.value = "";
+        filterCows();
+    };
+
+    filterCows();
+});
+</script>
+
+{% endblock %}

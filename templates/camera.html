@@ -1,0 +1,111 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1>🐄 COWCARE AI - Live Camera Detection</h1>
+    <p>Show a cow in front of your webcam to identify its breed.</p>
+
+    <video id="video" width="640" height="480" autoplay playsinline></video>
+
+    <br><br>
+    <button id="startBtn" onclick="startCamera()">Start Live Detection</button>
+    <button id="stopBtn" onclick="stopCamera()">Stop Camera</button>
+
+    <div id="result">
+        <h3>Detected Breed: <span id="breed">Waiting...</span></h3>
+        <h3>Confidence: <span id="confidence">--</span></h3>
+        <p id="status">Click Start Live Detection.</p>
+    </div>
+</div>
+
+<script>
+const video = document.getElementById("video");
+let cameraStream = null;
+let detectionTimer = null;
+let busy = false;
+
+async function startCamera() {
+    try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: 640, height: 480 }
+        });
+
+        video.srcObject = cameraStream;
+        await video.play();
+
+        document.getElementById("status").textContent =
+            "Live camera started. Detecting...";
+
+        detectionTimer = setInterval(detectCow, 1500);
+
+    } catch (error) {
+        document.getElementById("status").textContent =
+            "Camera error: " + error.message;
+    }
+}
+
+async function detectCow() {
+    if (busy || !cameraStream || video.readyState < 2) return;
+
+    busy = true;
+
+    try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 224;
+        canvas.height = 224;
+
+        canvas.getContext("2d").drawImage(video, 0, 0, 224, 224);
+
+        const cameraImage = canvas.toDataURL("image/jpeg", 0.7);
+
+        const response = await fetch("/live_predict", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                camera_image: cameraImage
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Prediction failed");
+        }
+
+        document.getElementById("breed").textContent = result.breed;
+        document.getElementById("confidence").textContent =
+            result.confidence + "%";
+
+        document.getElementById("status").textContent =
+            "Live detection running.";
+
+    } catch (error) {
+        document.getElementById("status").textContent =
+            "Detection error: " + error.message;
+    } finally {
+        busy = false;
+    }
+}
+
+function stopCamera() {
+    if (detectionTimer) {
+        clearInterval(detectionTimer);
+        detectionTimer = null;
+    }
+
+    if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+    }
+
+    video.srcObject = null;
+    document.getElementById("status").textContent =
+        "Camera stopped.";
+}
+
+window.addEventListener("beforeunload", stopCamera);
+</script>
+{% endblock %}

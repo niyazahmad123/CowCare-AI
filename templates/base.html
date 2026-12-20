@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COWCARE AI</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .flash-message {
+            padding: 14px 18px;
+            margin: 15px 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            background: #e8f5e9;
+            color: #246b35;
+            border-left: 5px solid #28a745;
+        }
+
+        .flash-error {
+            background: #fff0f0;
+            color: #b02a37;
+            border-left-color: #dc3545;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>🐄 COWCARE AI</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('camera') }}">Camera Detection</a>
+            <a href="{{ url_for('cows') }}">All Cows</a>
+            <a href="{{ url_for('health') }}">Health Records</a>
+            <a href="{{ url_for('emergency') }}">Emergency</a>
+            {% if session.get("role") == "admin" %}
+    <a href="{{ url_for('notifications') }}">🔔 Notifications</a>
+{% endif %}
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </nav>
+    </header>
+
+    <!-- FLASH NOTIFICATIONS -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% if messages %}
+
+            {% for category, message in messages %}
+
+                <div class="flash-message {% if category == 'error' %}flash-error{% endif %}">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endif %}
+
+    {% endwith %}
+
+    <!-- PAGE CONTENT -->
+
+    <main class="page-content">
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+</body>
+</html>

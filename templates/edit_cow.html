@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Cow | COWCARE AI</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f7f2;
+            color: #263b30;
+        }
+
+        header {
+            background: #176b3a;
+            color: white;
+            padding: 22px 5%;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 35px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px #00000012;
+        }
+
+        label {
+            display: block;
+            margin-top: 17px;
+            font-weight: bold;
+            color: #176b3a;
+        }
+
+        input, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #ccd9ce;
+            border-radius: 7px;
+        }
+
+        button, .back {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            background: #176b3a;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .back {
+            background: #e7f1e8;
+            color: #176b3a;
+            margin-left: 8px;
+        }
+
+        .error {
+            color: #b42318;
+            background: #fff0ef;
+            padding: 12px;
+            border-radius: 7px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🐄 COWCARE AI</h1>
+    <p>Edit Cow Information</p>
+</header>
+
+<div class="container">
+
+    <h2>Update Cow Details</h2>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST"
+          enctype="multipart/form-data">
+
+        <label>Cow ID</label>
+        <input type="text" name="cow_code"
+               value="{{ cow['cow_code'] or '' }}" required>
+
+        <label>Cow Name</label>
+        <input type="text" name="cow_name"
+               value="{{ cow['cow_name'] }}" required>
+
+        <label>Breed</label>
+        <input type="text" name="breed"
+               value="{{ cow['breed'] or '' }}">
+
+        <label>Date of Birth</label>
+        <input type="date" name="date_of_birth"
+               value="{{ cow['date_of_birth'] or '' }}">
+
+        <label>Gender</label>
+        <select name="gender" required>
+            <option value="Female"
+                {% if cow['gender'] == 'Female' %}selected{% endif %}>
+                Female
+            </option>
+
+            <option value="Male"
+                {% if cow['gender'] == 'Male' %}selected{% endif %}>
+                Male
+            </option>
+        </select>
+
+        <label>Change Cow Photograph</label>
+        <input type="file" name="cow_photo"
+               accept=".jpg,.jpeg,.png,.webp">
+
+        <button type="submit">Update Cow Details</button>
+
+        <a class="back"
+           href="{{ url_for('cow_profile', cow_id=cow['id']) }}">
+            Cancel
+        </a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

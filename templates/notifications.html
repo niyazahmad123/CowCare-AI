@@ -1,0 +1,47 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container">
+    <h2>🔔 Admin Notifications</h2>
+
+    <p>Unread Notifications: <strong>{{ unread_count }}</strong></p>
+
+    {% if notifications %}
+
+        {% for item in notifications %}
+
+            <div style="background:white; padding:15px; margin:12px 0; border-radius:8px; border-left:5px solid {% if item['priority'] == 'Critical' %}#dc3545{% elif item['priority'] == 'High' %}#fd7e14{% else %}#ffc107{% endif %};">
+
+                <h3>
+                    {{ item['priority'] }} Priority
+
+                    {% if item['is_read'] == 0 %}
+                        <span style="color:red;">● NEW</span>
+                    {% endif %}
+                </h3>
+
+                <p>{{ item['message'] }}</p>
+
+                <small>{{ item['created_at'] }}</small>
+
+                <br><br>
+
+                <a href="{{ url_for('open_notification', notification_id=item['id']) }}">
+                    View Emergency Report
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No notifications available.</p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

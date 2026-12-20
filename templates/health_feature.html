@@ -1,0 +1,118 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1>{{ page_title }}</h1>
+
+    <div class="health-card">
+        <h2>Cow Details</h2>
+        <p><strong>Name:</strong> {{ cow.cow_name }}</p>
+        <p><strong>Breed:</strong> {{ cow.breed or 'Not specified' }}</p>
+        <p><strong>Cow ID:</strong> {{ cow.cow_code }}</p>
+    </div>
+
+    <div class="health-card">
+        <h2>{{ page_title }} - Add New Record</h2>
+
+        <form method="POST">
+
+            <label>Title</label>
+            <input type="text" name="title" required>
+
+            <label>Details</label>
+            <textarea name="details" rows="4"></textarea>
+
+            <label>Record Date</label>
+            <input type="date" name="record_date" required>
+
+            <label>Next Date (optional)</label>
+            <input type="date" name="next_date">
+
+            <label>Veterinarian (optional)</label>
+            <input type="text" name="veterinarian">
+
+            {% if record_type == 'health_status' %}
+                <label>Health Status</label>
+                <select name="status" required>
+                    <option value="">Select status</option>
+                    <option value="Healthy">Healthy</option>
+                    <option value="Under Observation">Under Observation</option>
+                    <option value="Needs Veterinary Attention">Needs Veterinary Attention</option>
+                </select>
+            {% endif %}
+
+            <button type="submit">Save Record</button>
+
+        </form>
+    </div>
+
+    <div class="health-card">
+        <h2>Saved {{ page_title }}</h2>
+
+        {% if records %}
+            {% for record in records %}
+                <div class="record-item">
+                    <h3>{{ record.title }}</h3>
+                    <p>{{ record.details or '' }}</p>
+                    <p><strong>Date:</strong> {{ record.record_date }}</p>
+
+                    {% if record.status %}
+                        <p><strong>Status:</strong> {{ record.status }}</p>
+                    {% endif %}
+
+                    {% if record.next_date %}
+                        <p><strong>Next Date:</strong> {{ record.next_date }}</p>
+                    {% endif %}
+
+                    {% if record.veterinarian %}
+                        <p><strong>Veterinarian:</strong> {{ record.veterinarian }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No records added yet.</p>
+        {% endif %}
+    </div>
+
+    <a href="{{ url_for('health') }}">← Back to Health Centre</a>
+
+</div>
+
+<style>
+.health-card {
+    background: #f1f8f3;
+    padding: 22px;
+    margin: 20px 0;
+    border-radius: 12px;
+    border-left: 5px solid #26734d;
+}
+
+.health-card input,
+.health-card textarea,
+.health-card select {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0 16px;
+    box-sizing: border-box;
+}
+
+.health-card button {
+    background: #26734d;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.record-item {
+    border-bottom: 1px solid #ccc;
+    padding: 12px 0;
+}
+</style>
+
+{% endblock %}

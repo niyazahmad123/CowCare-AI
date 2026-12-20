@@ -1,0 +1,399 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COWCARE AI | All Cows</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f8f5;
+            color: #26352b;
+        }
+
+        header {
+            background: #176b3a;
+            color: white;
+            padding: 22px 5%;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        header p {
+            margin-bottom: 0;
+        }
+
+        nav {
+            background: white;
+            padding: 16px 5%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #176b3a;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .page-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .page-heading h2 {
+            color: #176b3a;
+            margin-bottom: 6px;
+        }
+
+        .add-btn {
+            background: #176b3a;
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.06);
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d5ded7;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .submit-btn {
+            background: #176b3a;
+            color: white;
+            padding: 13px 25px;
+            border: none;
+            border-radius: 7px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .search-box {
+            margin-bottom: 18px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 700px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e8eee9;
+        }
+
+        th {
+            background: #e8f5e9;
+            color: #176b3a;
+        }
+
+        .empty {
+            text-align: center;
+            color: #777;
+            padding: 30px;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 18px;
+            border-radius: 7px;
+            background: #e8f5e9;
+            color: #176b3a;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #b71c1c;
+        }
+
+        @media(max-width: 650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🐄 COWCARE AI</h1>
+    <p>Smart Cow Breed & Health Management System</p>
+</header>
+
+<nav>
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('predict') }}">AI Detection</a>
+    <a href="{{ url_for('camera') }}">Camera</a>
+    <a href="{{ url_for('cows') }}">All Cows</a>
+    <a href="{{ url_for('health') }}">Health Records</a>
+    <a href="{{ url_for('emergency') }}">Emergency</a>
+    <a href="{{ url_for('logout') }}">Logout</a>
+</nav>
+
+<main>
+
+ <div class="page-heading">
+    <div>
+        <h2>All Cows</h2>
+        <p>Manage and monitor registered cattle.</p>
+    </div>
+</div>
+
+<section class="card">
+    <h3>Register Cows</h3>
+    <p>Choose how you want to register your cattle.</p>
+
+    <button class="add-btn" onclick="showRegistration('single')">
+        + Single Registration
+    </button>
+
+    <button class="add-btn" onclick="showRegistration('bulk')">
+        + Bulk Registration (Excel)
+    </button>
+</section>   
+
+    {% if success %}
+        <div class="message">{{ success }}</div>
+    {% endif %}
+
+    {% if error %}
+        <div class="message error">{{ error }}</div>
+    {% endif %}
+    <section class="card" id="cowForm" style="display: none;">
+
+    <h3>Register New Cow</h3>
+
+        <form method="POST" action="{{ url_for('cows') }}" enctype="multipart/form-data">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Cow ID</label>
+                    <input type="text" name="cow_code"
+                           placeholder="Example: COW-001" required>
+                </div>
+
+                <div>
+                    <label>Cow Name</label>
+                    <input type="text" name="cow_name"
+                           placeholder="Enter cow name" required>
+                </div>
+
+                <div>
+                    <label>Breed</label>
+                    <input type="text" name="breed"
+                           placeholder="Enter cow breed">
+                </div>
+
+                <div>
+                    <label>Date of Birth</label>
+                    <input type="date" name="date_of_birth">
+                </div>
+
+                <div>
+                    <label>Gender</label>
+                    <select name="gender" required>
+                        <option value="">Select gender</option>
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Cow Photograph</label>
+                    <input type="file" name="cow_photo"
+                           accept="image/png,image/jpeg,image/webp">
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Save Cow Details
+            </button>
+
+        </form>
+
+    </section>
+
+    <section class="card">
+
+        <h3>Registered Cows</h3>
+
+        <div class="search-box">
+            <input type="text" id="cowSearch"
+                   placeholder="Search by cow ID, name or breed..."
+                   onkeyup="searchCows()">
+        </div>
+
+        <div class="table-wrapper">
+
+            <table id="cowTable">
+
+                <thead>
+                    <tr>
+                        <th>Cow ID</th>
+                        <th>Name</th>
+                        <th>Breed</th>
+                        <th>Date of Birth</th>
+                        <th>Gender</th>
+                        {% if role == 'admin' %}
+                            <th>Owner</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for cow in cows %}
+
+                    <tr>
+                        <td>{{ cow['cow_code'] or cow['id'] }}</td>
+                        <td><a href="{{ url_for('cow_profile', cow_id=cow['id']) }}">
+    {{ cow['cow_name'] }}
+</a></td>
+                        <td>{{ cow['breed'] or 'Not specified' }}</td>
+                        <td>{{ cow['date_of_birth'] or 'Not specified' }}</td>
+                        <td>{{ cow['gender'] or 'Not specified' }}</td>
+
+                        {% if role == 'admin' %}
+                            <td>{{ cow['owner_id'] or 'Unassigned' }}</td>
+                        {% endif %}
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6" class="empty">
+                            No cows registered yet.
+                            Add your first cow using the form above.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+    <section class="card" id="bulkForm" style="display:none;">
+
+    <h3>Bulk Cow Registration</h3>
+
+    <p>Upload an Excel file containing details of multiple cows.</p>
+
+    <a href="{{ url_for('download_cow_template') }}"
+       class="add-btn"
+       style="display:inline-block;text-decoration:none;margin-bottom:20px;">
+        Download Excel Template
+    </a>
+
+    <form action="{{ url_for('import_cows') }}"
+          method="POST"
+          enctype="multipart/form-data">
+
+        <label>Choose Excel File (.xlsx)</label>
+
+        <input type="file"
+               name="excel_file"
+               accept=".xlsx"
+               required>
+
+        <button type="submit" class="submit-btn">
+            Upload and Register Cows
+        </button>
+
+    </form>
+
+</section>
+
+</main>
+
+<script>
+    function searchCows() {
+        const input = document.getElementById("cowSearch");
+        const filter = input.value.toLowerCase();
+        const rows = document.querySelectorAll("#cowTable tbody tr");
+
+        rows.forEach(row => {
+            row.style.display =
+                row.innerText.toLowerCase().includes(filter)
+                ? ""
+                : "none";
+        });
+    }
+  function showRegistration(type) {
+
+    document.getElementById("cowForm").style.display =
+        type === "single" ? "block" : "none";
+
+    document.getElementById("bulkForm").style.display =
+        type === "bulk" ? "block" : "none";
+
+    const target = type === "single" ? "cowForm" : "bulkForm";
+
+    document.getElementById(target).scrollIntoView({
+        behavior: "smooth"
+    });
+}  
+</script>
+
+</body>
+</html>

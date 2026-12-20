@@ -1,0 +1,29 @@
+# Python
+venv/
+__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploads
+uploads/
+static/uploads/
+
+# Datasets
+dataset/
+roboflow_dataset/
+*.zip
+
+# Temporary files
+.DS_Store
+Thumbs.db
+# Duplicate inner project folder
+COWCARE_AI/

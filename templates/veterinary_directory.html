@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veterinary Directory | CowCare AI</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7f2;
+            color: #26352b;
+        }
+
+        header {
+            background: #234d36;
+            color: white;
+            padding: 22px 35px;
+        }
+
+        header h1 {
+            margin-bottom: 6px;
+        }
+
+        header p {
+            color: #d7e8dc;
+        }
+
+        nav {
+            background: white;
+            padding: 15px 35px;
+            border-bottom: 1px solid #e0e7e1;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #315c40;
+            margin-right: 22px;
+            font-weight: bold;
+        }
+
+        nav a:hover {
+            color: #16834b;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .heading {
+            margin-bottom: 25px;
+        }
+
+        .heading h2 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .heading p {
+            color: #718078;
+        }
+
+        .doctor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 22px;
+        }
+
+        .doctor-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border-top: 5px solid #368050;
+        }
+
+        .doctor-icon {
+            font-size: 35px;
+            margin-bottom: 15px;
+        }
+
+        .doctor-card h3 {
+            color: #315c40;
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .specialization {
+            color: #368050;
+            font-weight: bold;
+            margin-bottom: 18px;
+        }
+
+        .doctor-info {
+            margin: 12px 0;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .doctor-info strong {
+            color: #315c40;
+        }
+
+        .status {
+            display: inline-block;
+            background: #e3f4e8;
+            color: #267344;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .empty-state {
+            background: white;
+            padding: 40px 20px;
+            border-radius: 14px;
+            text-align: center;
+            color: #718078;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #839087;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 0 15px;
+            }
+
+            nav a {
+                display: inline-block;
+                margin: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>🐄 CowCare AI</h1>
+        <p>Veterinary Care & Doctor Directory</p>
+    </header>
+
+    <nav>
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('emergency') }}">Emergency</a>
+    </nav>
+
+    <div class="container">
+
+        <div class="heading">
+            <h2>🩺 Veterinary Directory</h2>
+            <p>Find veterinary doctors registered with CowCare AI.</p>
+        </div>
+
+        {% if doctors %}
+
+            <div class="doctor-grid">
+
+                {% for doctor in doctors %}
+
+                    <div class="doctor-card">
+
+                        <div class="doctor-icon">👨‍⚕️</div>
+
+                        <h3>{{ doctor.name }}</h3>
+
+                        <div class="specialization">
+                            {{ doctor.specialization or "Veterinary Doctor" }}
+                        </div>
+
+                        <div class="doctor-info">
+                            <strong>🎓 Qualification:</strong>
+                            {{ doctor.qualification or "Not specified" }}
+                        </div>
+
+                        <div class="doctor-info">
+                            <strong>🏥 Clinic:</strong>
+                            {{ doctor.clinic_name or "Not specified" }}
+                        </div>
+
+                        <div class="doctor-info">
+                            <strong>📞 Phone:</strong>
+                            {{ doctor.phone }}
+                        </div>
+
+                        <div class="doctor-info">
+                            <strong>📍 Address:</strong>
+                            {{ doctor.address or "Not specified" }}
+                        </div>
+
+                        <div class="doctor-info">
+                            <strong>🕒 Availability:</strong>
+                            {{ doctor.availability or "Contact clinic for availability" }}
+                        </div>
+
+                        <span class="status">● Active Doctor</span>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h3>No veterinary doctors available</h3>
+                <p>Veterinary doctors will appear here once registered by the administrator.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <footer>
+        CowCare AI | Veterinary Directory
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,584 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>COWCARE AI - Farm Analytics</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/farm_analytics.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="analytics-layout">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">🐄</div>
+            <h2>COWCARE AI</h2>
+            <p>Cattle Management System</p>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('dashboard') }}">
+                🏠 Dashboard
+            </a>
+
+            <a href="{{ url_for('predict') }}">
+                🐄 AI Breed Detection
+            </a>
+
+            <a href="{{ url_for('camera') }}">
+                📷 Camera Detection
+            </a>
+
+            <a href="{{ url_for('cows') }}">
+                🐄 All Cows
+            </a>
+
+            <a href="{{ url_for('health') }}">
+                ❤️ Health Records
+            </a>
+
+            <a href="{{ url_for('emergency') }}">
+                🚨 Emergency Support
+            </a>
+
+            <a href="{{ url_for('farm_analytics') }}" class="active">
+                📊 Farm Analytics
+            </a>
+
+            <a href="{{ url_for('notifications') }}">
+                🔔 Notifications
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('logout') }}">↪ Logout</a>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <!-- TOP HEADER -->
+
+        <div class="top-header">
+
+            <div>
+                <h1>📊 Farm Analytics</h1>
+                <p>Overall insights and trends of COWCARE AI</p>
+            </div>
+
+            <div class="admin-profile">
+                <div class="admin-avatar">A</div>
+                <div>
+                    <strong>{{ session.get('username', 'Admin') }}</strong>
+                    <small>Administrator</small>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- DATE FILTER -->
+
+        <section class="filter-section">
+
+            <form method="GET"
+                  action="{{ url_for('farm_analytics') }}"
+                  class="filter-form">
+
+                <div>
+                    <label for="start_date">Start Date</label>
+                    <input
+                        type="date"
+                        id="start_date"
+                        name="start_date"
+                        value="{{ analytics.start_date }}"
+                        required
+                    >
+                </div>
+
+                <div>
+                    <label for="end_date">End Date</label>
+                    <input
+                        type="date"
+                        id="end_date"
+                        name="end_date"
+                        value="{{ analytics.end_date }}"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="filter-button">
+                    Apply Filter
+                </button>
+
+                <a href="{{ url_for('farm_analytics') }}"
+                   class="reset-button">
+                    Reset
+                </a>
+
+                <a href="{{ url_for(
+                    'export_farm_analytics',
+                    start_date=analytics.start_date,
+                    end_date=analytics.end_date
+                ) }}"
+                   class="export-button">
+                    ⬇ Export Excel
+                </a>
+
+            </form>
+
+        </section>
+
+
+        <!-- OVERVIEW CARDS -->
+
+        <section class="overview-grid">
+
+            <div class="overview-card cows-card">
+                <div class="card-icon">🐄</div>
+                <div>
+                    <p>Total Cows</p>
+                    <h2>{{ analytics.total_cows }}</h2>
+                    <small>Registered in the system</small>
+                </div>
+            </div>
+
+            <div class="overview-card owners-card">
+                <div class="card-icon">👥</div>
+                <div>
+                    <p>Total Owners</p>
+                    <h2>{{ analytics.total_owners }}</h2>
+                    <small>Registered cow owners</small>
+                </div>
+            </div>
+
+            <div class="overview-card emergency-card">
+                <div class="card-icon">🚨</div>
+                <div>
+                    <p>Emergency Cases</p>
+                    <h2>{{ analytics.emergency_cases }}</h2>
+                    <small>Selected date range</small>
+                </div>
+            </div>
+
+            <div class="overview-card health-card">
+                <div class="card-icon">❤️</div>
+                <div>
+                    <p>Health Records</p>
+                    <h2>{{ analytics.health_records }}</h2>
+                    <small>Selected date range</small>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- BREED AND REGISTRATION CHARTS -->
+
+        <section class="chart-grid">
+
+            <div class="analytics-panel">
+
+                <h2>🐄 Breed Distribution</h2>
+                <p class="panel-description">
+                    Registered cows by breed
+                </p>
+
+                {% if analytics.breed_labels %}
+
+                    <div class="chart-container">
+                        <canvas id="breedChart"></canvas>
+                    </div>
+
+                {% else %}
+
+                    <p class="empty-message">
+                        No breed records available.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="analytics-panel">
+
+                <h2>📈 Cow Registration Trend</h2>
+                <p class="panel-description">
+                    Monthly registrations within the selected period
+                </p>
+
+                {% if analytics.registration_months %}
+
+                    <div class="chart-container">
+                        <canvas id="registrationChart"></canvas>
+                    </div>
+
+                {% else %}
+
+                    <p class="empty-message">
+                        No dated cow registrations found in this period.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- EMERGENCY AND HEALTH CHARTS -->
+
+        <section class="chart-grid">
+
+            <div class="analytics-panel">
+
+                <h2>🚨 Emergency Analytics</h2>
+                <p class="panel-description">
+                    Emergency priority distribution
+                </p>
+
+                <div class="chart-container">
+                    <canvas id="emergencyChart"></canvas>
+                </div>
+
+                <h3 class="sub-heading">Emergency Status</h3>
+
+                {% if analytics.status_data %}
+
+                    <div class="status-list">
+
+                        {% for status, total in analytics.status_data.items() %}
+
+                            <div class="status-row">
+                                <span>{{ status }}</span>
+                                <strong>{{ total }}</strong>
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+
+                    <p class="empty-message">
+                        No emergency status records available.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <div class="analytics-panel">
+
+                <h2>❤️ Health Record Activities</h2>
+                <p class="panel-description">
+                    Health records grouped by type
+                </p>
+
+                {% if analytics.health_labels %}
+
+                    <div class="chart-container">
+                        <canvas id="healthChart"></canvas>
+                    </div>
+
+                {% else %}
+
+                    <p class="empty-message">
+                        No health records available in this period.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- INSIGHTS AND SUGGESTIONS -->
+
+        <section class="bottom-grid">
+
+            <div class="insights-panel">
+
+                <h2>💡 Key Insights</h2>
+
+                {% for insight in analytics.insights %}
+
+                    <div class="insight-item">
+                        <span>✓</span>
+                        <p>{{ insight }}</p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <div class="suggestions-panel">
+
+                <h2>🎯 Management Suggestions</h2>
+
+                {% for suggestion in analytics.suggestions %}
+
+                    <div class="suggestion-item">
+                        <span>➜</span>
+                        <p>{{ suggestion }}</p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <footer class="analytics-footer">
+            COWCARE AI | Farm Analytics | Admin Control Panel
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- CHART DATA -->
+
+<script>
+
+    const breedLabels = {{ analytics.breed_labels | tojson }};
+    const breedValues = {{ analytics.breed_values | tojson }};
+
+    const registrationLabels =
+        {{ analytics.registration_months | tojson }};
+
+    const registrationValues =
+        {{ analytics.registration_values | tojson }};
+
+    const urgencyData = {{ analytics.urgency_data | tojson }};
+
+    const healthLabels = {{ analytics.health_labels | tojson }};
+    const healthValues = {{ analytics.health_values | tojson }};
+
+
+    // BREED DISTRIBUTION
+
+    const breedCanvas = document.getElementById("breedChart");
+
+    if (breedCanvas && breedLabels.length > 0) {
+
+        new Chart(breedCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: breedLabels,
+
+                datasets: [{
+                    data: breedValues,
+
+                    backgroundColor: [
+                        "#2785D8",
+                        "#F39B35",
+                        "#2BA66A",
+                        "#9270D5",
+                        "#E76A9B",
+                        "#E8C341",
+                        "#20A5A5"
+                    ],
+
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+
+    }
+
+
+    // COW REGISTRATION TREND
+
+    const registrationCanvas =
+        document.getElementById("registrationChart");
+
+    if (registrationCanvas && registrationLabels.length > 0) {
+
+        new Chart(registrationCanvas, {
+
+            type: "line",
+
+            data: {
+                labels: registrationLabels,
+
+                datasets: [{
+                    label: "Registered Cows",
+                    data: registrationValues,
+
+                    borderColor: "#159447",
+                    backgroundColor: "rgba(21,148,71,0.15)",
+
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 4
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: true
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+
+        });
+
+    }
+
+
+    // EMERGENCY ANALYTICS
+
+    const emergencyCanvas =
+        document.getElementById("emergencyChart");
+
+    if (emergencyCanvas) {
+
+        new Chart(emergencyCanvas, {
+
+            type: "doughnut",
+
+            data: {
+                labels: ["Critical", "High", "Medium"],
+
+                datasets: [{
+                    data: [
+                        urgencyData.Critical,
+                        urgencyData.High,
+                        urgencyData.Medium
+                    ],
+
+                    backgroundColor: [
+                        "#DC3545",
+                        "#F28C28",
+                        "#E7BB38"
+                    ],
+
+                    borderWidth: 2,
+                    borderColor: "#ffffff"
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+
+        });
+
+    }
+
+
+    // HEALTH RECORD ACTIVITIES
+
+    const healthCanvas =
+        document.getElementById("healthChart");
+
+    if (healthCanvas && healthLabels.length > 0) {
+
+        new Chart(healthCanvas, {
+
+            type: "bar",
+
+            data: {
+                labels: healthLabels,
+
+                datasets: [{
+                    label: "Health Records",
+                    data: healthValues,
+
+                    backgroundColor: [
+                        "#2879D8",
+                        "#32A66A",
+                        "#9670D5",
+                        "#F1A33B",
+                        "#20A5A5"
+                    ],
+
+                    borderRadius: 6
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+
+        });
+
+    }
+
+</script>
+
+</body>
+</html>

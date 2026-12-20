@@ -1,0 +1,531 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container" style="padding: 25px;">
+
+    <h1>🚨 Emergency Centre</h1>
+    <p>Manage and monitor cow emergencies.</p>
+    
+<!-- EMERGENCY DASHBOARD STATISTICS -->
+
+<div style="
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+    margin: 25px 0;
+">
+
+    <!-- TOTAL EMERGENCIES -->
+    <div style="background:white; padding:22px; border-radius:12px;
+                border-left:5px solid #3498db; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+
+        <h3 style="color:#3498db; margin:0;">Total Emergencies</h3>
+        <h1 style="font-size:32px; margin:12px 0;">
+            {{ total_emergencies }}
+        </h1>
+        <p style="margin:0; color:#777;">All reported cases</p>
+    </div>
+
+    <!-- CRITICAL CASES -->
+    <div style="background:white; padding:22px; border-radius:12px;
+                border-left:5px solid #dc3545; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+
+        <h3 style="color:#dc3545; margin:0;">Critical Cases</h3>
+        <h1 style="font-size:32px; margin:12px 0;">
+            {{ critical_cases }}
+        </h1>
+        <p style="margin:0; color:#777;">Unresolved critical reports</p>
+    </div>
+
+    <!-- OPEN CASES -->
+    <div style="background:white; padding:22px; border-radius:12px;
+                border-left:5px solid #e67e22; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+
+        <h3 style="color:#e67e22; margin:0;">Open Cases</h3>
+        <h1 style="font-size:32px; margin:12px 0;">
+            {{ open_cases }}
+        </h1>
+        <p style="margin:0; color:#777;">Waiting for action</p>
+    </div>
+
+    <!-- IN PROGRESS -->
+    <div style="background:white; padding:22px; border-radius:12px;
+                border-left:5px solid #8e44ad; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+
+        <h3 style="color:#8e44ad; margin:0;">In Progress</h3>
+        <h1 style="font-size:32px; margin:12px 0;">
+            {{ in_progress_cases }}
+        </h1>
+        <p style="margin:0; color:#777;">Currently being handled</p>
+    </div>
+
+    <!-- RESOLVED -->
+    <div style="background:white; padding:22px; border-radius:12px;
+                border-left:5px solid #28a745; box-shadow:0 2px 8px rgba(0,0,0,0.08);">
+
+        <h3 style="color:#28a745; margin:0;">Resolved Cases</h3>
+        <h1 style="font-size:32px; margin:12px 0;">
+            {{ resolved_cases }}
+        </h1>
+        <p style="margin:0; color:#777;">Completed reports</p>
+    </div>
+
+</div>
+
+<!-- END EMERGENCY STATISTICS -->
+
+
+    
+<!-- EMERGENCY HISTORY -->
+
+<div style="
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-top: 25px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+">
+
+    <h2>📋 Emergency History</h2>
+
+<div style="margin: 15px 0;">
+    <a href="{{ url_for('export_emergencies') }}"
+       style="
+           display:inline-block;
+           background:#198754;
+           color:white;
+           padding:12px 20px;
+           border-radius:7px;
+           text-decoration:none;
+           font-weight:bold;
+       ">
+        📥 Download Emergency Excel
+    </a>
+</div>
+
+    
+<!-- EMERGENCY SEARCH AND FILTERS -->
+
+<div style="
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+">
+
+    <input
+        type="text"
+        id="emergencySearch"
+        placeholder="🔍 Search cow name or ID..."
+        style="padding:12px; border:1px solid #ccc; border-radius:7px;"
+    >
+
+    <select id="urgencyFilter"
+            style="padding:12px; border:1px solid #ccc; border-radius:7px;">
+        <option value="">All Urgencies</option>
+        <option value="Critical">Critical</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+    </select>
+
+    <select id="statusFilter"
+            style="padding:12px; border:1px solid #ccc; border-radius:7px;">
+        <option value="">All Statuses</option>
+        <option value="Open">Open</option>
+        <option value="In Progress">In Progress</option>
+        <option value="Resolved">Resolved</option>
+    </select>
+
+    <select id="typeFilter"
+            style="padding:12px; border:1px solid #ccc; border-radius:7px;">
+        <option value="">All Emergency Types</option>
+        <option value="Injury">Injury</option>
+        <option value="Sudden illness">Sudden illness</option>
+        <option value="Difficulty standing">Difficulty standing</option>
+        <option value="Pregnancy-related concern">Pregnancy-related concern</option>
+        <option value="Other">Other</option>
+    </select>
+
+</div>
+
+
+    {% if reports %}
+
+    <div style="overflow-x:auto;">
+
+       <table id="emergencyTable"
+       style="width:100%; border-collapse:collapse; table-layout:auto;"> 
+
+            <thead>
+                <tr style="background:#f2f2f2; text-align:left;"></tr>
+                    <th style="padding:12px;">Cow</th>
+                    <th style="padding:12px;">Emergency Type</th>
+                    <th style="padding:12px;">Urgency</th>
+                    <th style="padding:12px;">Description</th>
+                    <th style="padding:12px;">Date</th>
+                    <th style="padding:12px;">Status</th>
+                    <th style="padding:12px;">Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for report in reports %}
+
+                <tr style="border-bottom:1px solid #ddd;">
+
+                    <td style="padding:12px;">
+                        {{ report['cow_reference'] }}
+                    </td>
+
+                    <td style="padding:12px;">
+                        {{ report['emergency_type'] }}
+                    </td>
+
+                    <td style="padding:12px;">
+                        {% if report['urgency'] == 'Critical' %}
+                            <strong style="color:#dc3545;">Critical</strong>
+                        {% elif report['urgency'] == 'High' %}
+                            <strong style="color:#e67e22;">High</strong>
+                        {% else %}
+                            <strong style="color:#2980b9;">Medium</strong>
+                        {% endif %}
+                    </td>
+
+                    <td style="padding:12px;">
+                        {{ report['description'] }}
+                    </td>
+
+                    <td style="padding:12px;">
+                        {{ report['created_at'] }}
+                    </td>
+
+                   
+<td style="padding:12px;">
+
+    <form method="POST"
+          action="{{ url_for(
+              'update_emergency_status',
+              report_id=report['id']
+          ) }}">
+
+        <select name="status"
+                onchange="this.form.submit()"
+                style="padding:8px; border-radius:6px;">
+
+            <option value="Open"
+                {% if report['status'] == 'Open' %}selected{% endif %}>
+                Open
+            </option>
+
+            <option value="In Progress"
+                {% if report['status'] == 'In Progress' %}selected{% endif %}>
+                In Progress
+            </option>
+
+            <option value="Resolved"
+                {% if report['status'] == 'Resolved' %}selected{% endif %}>
+                Resolved
+            </option>
+
+        </select>
+
+    </form>
+
+</td>
+<td style="padding:12px;">
+    <a href="{{ url_for('emergency_details', report_id=report['id']) }}"
+       style="background:#198754; color:white; padding:8px 12px;
+       border-radius:6px; text-decoration:none;">
+           View Details
+</a>
+
+<a href="{{ url_for('edit_emergency', report_id=report['id']) }}"
+   style="display:inline-block; background:#0d6efd; color:white;
+   padding:8px 12px; border-radius:6px;
+   text-decoration:none; margin-top:6px;">
+    Edit
+</a>
+
+<form method="POST"
+      action="{{ url_for('delete_emergency', report_id=report['id']) }}"
+      onsubmit="return confirm('Are you sure you want to delete this emergency report?');"
+      style="display:inline-block; margin-top:6px;">
+
+    <button type="submit"
+            style="background:#dc3545; color:white;
+                   padding:8px 12px; border:none;
+                   border-radius:6px; cursor:pointer;">
+        Delete
+    </button>
+
+</form>
+
+</td> 
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+        <p>No emergency reports have been submitted yet.</p>
+
+    {% endif %}
+
+</div>
+
+    <div style="
+        background: #fff3f3;
+        padding: 25px;
+        border-radius: 12px;
+        margin-top: 20px;
+        border-left: 5px solid #dc3545;
+    ">
+    
+<h2>🚨 Emergency Registration</h2>
+
+<p>Register one emergency or upload multiple emergency reports.</p>
+
+<!-- REGISTRATION TABS -->
+
+<div style="display:flex; gap:12px; margin:20px 0; flex-wrap:wrap;">
+
+    <button type="button"
+            id="singleTab"
+            onclick="showEmergencyTab('single')"
+            style="background:#198754; color:white; padding:12px 22px; border:none; border-radius:7px; cursor:pointer;">
+        Single Registration
+    </button>
+
+    <button type="button"
+            id="bulkTab"
+            onclick="showEmergencyTab('bulk')"
+            style="background:#e9ecef; color:#333; padding:12px 22px; border:none; border-radius:7px; cursor:pointer;">
+        Bulk Registration
+    </button>
+
+</div>
+
+<!-- SINGLE REGISTRATION -->
+
+<div id="singleRegistration">
+
+    <h3>Single Emergency Registration</h3>
+
+    <form method="POST" action="{{ url_for('emergency') }}">
+
+        <label><strong>Cow Name / Cow ID</strong></label>
+
+        <input type="text" name="cow_name"
+               placeholder="Enter registered cow name or ID"
+               required
+               style="display:block;width:100%;padding:12px;margin:8px 0 18px;box-sizing:border-box;">
+
+        <label><strong>Emergency Type</strong></label>
+
+        <select name="emergency_type" required
+                style="display:block;width:100%;padding:12px;margin:8px 0 18px;box-sizing:border-box;">
+            <option value="">Select emergency type</option>
+            <option value="Injury">Injury</option>
+            <option value="Sudden illness">Sudden illness</option>
+            <option value="Difficulty standing">Difficulty standing</option>
+            <option value="Pregnancy-related concern">Pregnancy-related concern</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label><strong>Urgency</strong></label>
+
+        <select name="urgency" required
+                style="display:block;width:100%;padding:12px;margin:8px 0 18px;box-sizing:border-box;">
+            <option value="">Select urgency</option>
+            <option value="Critical">Critical</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+        </select>
+
+        <label><strong>Description</strong></label>
+
+        <textarea name="description" rows="4"
+                  placeholder="Describe the emergency..."
+                  required
+                  style="display:block;width:100%;padding:12px;margin:8px 0 18px;box-sizing:border-box;"></textarea>
+
+        <button type="submit"
+                style="background:#dc3545;color:white;padding:13px 22px;border:none;border-radius:7px;cursor:pointer;font-weight:bold;">
+            🚨 Submit Emergency Report
+        </button>
+
+    </form>
+
+</div>
+
+<!-- BULK REGISTRATION -->
+
+<div id="bulkRegistration" style="display:none;">
+
+    <h3>Bulk Emergency Registration</h3>
+
+    <p>Upload an Excel file containing multiple emergency reports.</p>
+
+<a href="{{ url_for('download_emergency_template') }}"
+   download
+   style="
+       display:inline-block;
+       background:#198754;
+       color:white;
+       padding:11px 18px;
+       border-radius:7px;
+       text-decoration:none;
+       font-weight:bold;
+       margin:10px 0 20px;
+   ">
+    📥 Download Excel Template
+</a>
+
+    <div style="background:#fff8e6;padding:15px;border-radius:8px;margin:15px 0;">
+        <strong>Excel columns required:</strong>
+        <ul>
+            <li>Cow Name / ID</li>
+            <li>Emergency Type</li>
+            <li>Urgency</li>
+            <li>Description</li>
+        </ul>
+    </div>
+
+    <form method="POST"
+          action="/emergency/bulk-upload"
+          enctype="multipart/form-data">
+
+        <label><strong>Select Excel File (.xlsx)</strong></label>
+
+        <input type="file"
+               name="emergency_file"
+               accept=".xlsx"
+               required
+               style="display:block;width:100%;padding:12px;margin:12px 0 20px;">
+
+        <button type="submit"
+                style="background:#198754;color:white;padding:13px 22px;border:none;border-radius:7px;cursor:pointer;font-weight:bold;">
+            📥 Upload Emergency Records
+        </button>
+
+    </form>
+
+</div>
+
+<!-- TAB SWITCHING -->
+
+<script>
+function showEmergencyTab(tab) {
+
+    const single = document.getElementById("singleRegistration");
+    const bulk = document.getElementById("bulkRegistration");
+
+    const singleButton = document.getElementById("singleTab");
+    const bulkButton = document.getElementById("bulkTab");
+
+    if (tab === "single") {
+
+        single.style.display = "block";
+        bulk.style.display = "none";
+
+        singleButton.style.background = "#198754";
+        singleButton.style.color = "white";
+
+        bulkButton.style.background = "#e9ecef";
+        bulkButton.style.color = "#333";
+
+    } else {
+
+        single.style.display = "none";
+        bulk.style.display = "block";
+
+        bulkButton.style.background = "#198754";
+        bulkButton.style.color = "white";
+
+        singleButton.style.background = "#e9ecef";
+        singleButton.style.color = "#333";
+    }
+}
+</script>
+
+    <!-- EMERGENCY FORM END -->
+
+    </div>
+
+    <div style="
+        background:#fff8e6;
+        padding:20px;
+        border-radius:10px;
+        margin-top:20px;
+    ">
+
+        <h3>⚠️ Important</h3>
+
+        <p>
+            This page is for recording emergency information.
+            It does not provide veterinary diagnosis.
+            Contact a qualified veterinarian promptly if a cow
+            appears seriously unwell.
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("emergencySearch");
+    const urgencyFilter = document.getElementById("urgencyFilter");
+    const statusFilter = document.getElementById("statusFilter");
+    const typeFilter = document.getElementById("typeFilter");
+
+    const tableRows = document.querySelectorAll(
+        "#emergencyTable tbody tr"
+    );
+
+    function filterEmergencies() {
+
+        const searchValue = searchInput.value.toLowerCase().trim();
+        const urgencyValue = urgencyFilter.value.toLowerCase();
+        const statusValue = statusFilter.value.toLowerCase();
+        const typeValue = typeFilter.value.toLowerCase();
+
+        tableRows.forEach(function (row) {
+
+            const rowText = row.innerText.toLowerCase();
+
+            const cowMatch = rowText.includes(searchValue);
+            const urgencyMatch = !urgencyValue ||
+                row.cells[2].innerText.trim().toLowerCase() === urgencyValue;
+
+            const typeMatch = !typeValue ||
+                row.cells[1].innerText.trim().toLowerCase() === typeValue;
+
+            const statusMatch = !statusValue ||
+                row.cells[5].querySelector("select")?.value.toLowerCase() === statusValue;
+
+            row.style.display =
+                cowMatch && urgencyMatch && typeMatch && statusMatch
+                    ? ""
+                    : "none";
+        });
+    }
+
+    searchInput.addEventListener("input", filterEmergencies);
+    urgencyFilter.addEventListener("change", filterEmergencies);
+    statusFilter.addEventListener("change", filterEmergencies);
+    typeFilter.addEventListener("change", filterEmergencies);
+
+});
+</script>
+
+
+{% endblock %}

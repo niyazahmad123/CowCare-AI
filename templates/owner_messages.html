@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Owner Messages - COWCARE AI</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            background: #F5F3E9;
+            font-family: Arial, sans-serif;
+            color: #344B38;
+        }
+
+        header {
+            background: #176B3A;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .message-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .announcement {
+            border-left: 5px solid #398653;
+            background: #F4F8F2;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .announcement h3 {
+            margin-top: 0;
+            color: #176B3A;
+        }
+
+        .announcement p {
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .date {
+            color: #777;
+            font-size: 13px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            text-decoration: none;
+            background: #176B3A;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 35px;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>🐄 COWCARE AI</h1>
+    <p>Owner Messages & Announcements</p>
+</header>
+
+<div class="container">
+
+    <a href="{{ url_for('dashboard') }}" class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+    <div class="message-card">
+
+        <h2>📢 Admin Announcements</h2>
+
+        {% if broadcasts %}
+
+            {% for broadcast in broadcasts %}
+
+                <div class="announcement">
+
+                    <h3>{{ broadcast.title }}</h3>
+
+                    <p>{{ broadcast.message }}</p>
+
+                    <div class="date">
+                        📅 {{ broadcast.created_at }}
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-message">
+                <h3>📭 No announcements yet</h3>
+                <p>Admin announcements will appear here when available.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

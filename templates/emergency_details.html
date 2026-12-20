@@ -1,0 +1,53 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div style="max-width:900px; margin:30px auto; background:white;
+            padding:30px; border-radius:12px;
+            box-shadow:0 2px 10px rgba(0,0,0,0.08);">
+
+    <h2 style="color:#198754;">🚨 Emergency Report Details</h2>
+
+    <hr>
+
+    <div style="margin-top:25px;">
+
+        <p><strong>Report ID:</strong> {{ report['id'] }}</p>
+
+        <p><strong>Cow Name / ID:</strong>
+            {{ report['cow_reference'] }}</p>
+
+        <p><strong>Emergency Type:</strong>
+            {{ report['emergency_type'] }}</p>
+
+        <p><strong>Urgency:</strong>
+            {{ report['urgency'] }}</p>
+
+        <p><strong>Description:</strong>
+            {{ report['description'] }}</p>
+
+        <p><strong>Reported By:</strong>
+    {{ report.reporter_name or 'Unknown' }}
+</p>
+
+        <p><strong>Report Date:</strong>
+            {{ report['created_at'] }}</p>
+
+        <p><strong>Current Status:</strong>
+            {{ report['status'] }}</p>
+
+    </div>
+
+    <hr>
+
+    <a href="{{ url_for('emergency') }}"
+       style="display:inline-block; background:#198754;
+              color:white; padding:11px 20px;
+              border-radius:7px; text-decoration:none;">
+        ← Back to Emergency History
+    </a>
+
+</div>
+
+{% endblock %}

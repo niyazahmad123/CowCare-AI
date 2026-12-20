@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container">
+
+    <div class="report-card">
+
+        <h1>✏️ Edit Health Record</h1>
+        <h3>Cow: {{ selected_cow.cow_name }}</h3>
+        <p>Cow ID: {{ selected_cow.cow_code or selected_cow.id }}</p>
+
+        <form method="POST">
+
+            <div class="form-group">
+                <label>Record Type *</label>
+                <select name="record_type" id="recordType" required>
+                    <option value="health_status" {% if record.record_type == 'health_status' %}selected{% endif %}>Health Assessment</option>
+                    <option value="vaccination" {% if record.record_type == 'vaccination' %}selected{% endif %}>Vaccination</option>
+                    <option value="medical_history" {% if record.record_type == 'medical_history' %}selected{% endif %}>Medical History</option>
+                    <option value="checkup" {% if record.record_type == 'checkup' %}selected{% endif %}>Veterinary Checkup</option>
+                    <option value="health_observation" {% if record.record_type == 'health_observation' %}selected{% endif %}>Health Observation</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="healthStatusField">
+                <label>Health Condition</label>
+                <select name="status" id="healthStatus">
+                    <option value="">Select Condition</option>
+                    <option value="Healthy" {% if record.status == 'Healthy' %}selected{% endif %}>Healthy</option>
+                    <option value="Under Observation" {% if record.status == 'Under Observation' %}selected{% endif %}>Under Observation</option>
+                    <option value="Needs Veterinary Attention" {% if record.status == 'Needs Veterinary Attention' %}selected{% endif %}>Needs Veterinary Attention</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Record Title *</label>
+                <input type="text" name="title" value="{{ record.title }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Details *</label>
+                <textarea name="details" required>{{ record.details }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Record Date *</label>
+                <input type="date" name="record_date" value="{{ record.record_date }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Next Scheduled Date</label>
+                <input type="date" name="next_date" value="{{ record.next_date or '' }}">
+            </div>
+
+            <div class="form-group">
+                <label>Veterinarian</label>
+                <input type="text" name="veterinarian" value="{{ record.veterinarian or '' }}">
+            </div>
+
+            <button type="submit" class="print-button">
+                💾 Update Health Record
+            </button>
+
+            <a href="{{ url_for('cow_health', cow_id=selected_cow.id) }}" class="back-button">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+<style>
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.form-group textarea {
+    min-height: 100px;
+}
+
+.report-card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+}
+</style>
+
+<script>
+const recordType = document.getElementById("recordType");
+const statusField = document.getElementById("healthStatusField");
+const statusSelect = document.getElementById("healthStatus");
+
+function toggleHealthStatus() {
+    const isHealth = recordType.value === "health_status";
+    statusField.style.display = isHealth ? "flex" : "none";
+    statusSelect.required = isHealth;
+}
+
+recordType.addEventListener("change", toggleHealthStatus);
+toggleHealthStatus();
+</script>
+
+{% endblock %}

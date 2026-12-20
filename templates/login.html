@@ -1,0 +1,298 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>COWCARE AI | Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 900px;
+            max-width: 100%;
+            min-height: 540px;
+            display: flex;
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.15);
+        }
+
+        .left-panel {
+            width: 45%;
+            background: #176b3a;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 35px;
+            text-align: center;
+        }
+
+        .cow-icon {
+            font-size: 85px;
+            margin-bottom: 25px;
+        }
+
+        .left-panel h1 {
+            font-size: 34px;
+            margin-bottom: 15px;
+        }
+
+        .left-panel p {
+            line-height: 1.7;
+        }
+
+        .right-panel {
+            width: 55%;
+            padding: 55px 45px;
+        }
+
+        .right-panel h2 {
+            color: #176b3a;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #777;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 16px 0 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        select:focus, input:focus {
+            border-color: #176b3a;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 25px;
+            background: #176b3a;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .login-btn:hover {
+            background: #10542c;
+        }
+
+        .message {
+            padding: 10px;
+            border-radius: 6px;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .success {
+            background: #e8f5e9;
+            color: #176b3a;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 14px;
+        }
+
+        .register-link a {
+            color: #176b3a;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #888;
+            font-size: 12px;
+        }
+
+        @media (max-width: 650px) {
+            .login-container {
+                flex-direction: column;
+            }
+
+            .left-panel, .right-panel {
+                width: 100%;
+            }
+
+            .right-panel {
+                padding: 35px 25px;
+            }
+
+            .cow-icon {
+                font-size: 60px;
+                margin-bottom: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <!-- LEFT PANEL -->
+        <div class="left-panel">
+
+            <div class="cow-icon">🐄</div>
+
+            <h1>COWCARE AI</h1>
+
+            <p>
+                Smart Cattle Breed Identification
+                and Farm Management System
+            </p>
+
+        </div>
+
+
+        <!-- RIGHT PANEL -->
+        <div class="right-panel">
+
+            <h2>Welcome Back!</h2>
+
+            <p class="subtitle">
+                Login to your COWCARE AI account
+            </p>
+
+
+            <!-- ERROR MESSAGE -->
+            {% if error %}
+                <div class="message error">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+
+            <!-- SUCCESS MESSAGE -->
+            {% if success %}
+                <div class="message success">
+                    {{ success }}
+                </div>
+            {% endif %}
+
+
+            <!-- LOGIN FORM -->
+            <form method="POST" action="{{ url_for('login') }}">
+
+                <label>Select Role</label>
+
+                <select name="role" required>
+
+                    <option value="">
+                        Choose your role
+                    </option>
+
+                    <option value="admin">
+                        Admin
+                    </option>
+
+                    <option value="owner">
+                        Cow Owner
+                    </option>
+
+                </select>
+
+
+                <label>Email Address</label>
+
+                <input
+                    type="email"
+                    name="email"
+                    placeholder="Enter your email"
+                    autocomplete="username"
+                    required
+                >
+
+
+                <label>Password</label>
+
+                <input
+                    type="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+
+                <button type="submit" class="login-btn">
+                    Login
+                </button>
+
+            </form>
+
+
+            <!-- OWNER REGISTRATION -->
+            <div class="register-link">
+
+                New Cow Owner?
+
+                <a href="{{ url_for('register') }}">
+                    Create an account
+                </a>
+
+            </div>
+
+
+            <!-- FOOTER -->
+            <div class="footer">
+
+                © 2026 COWCARE AI
+                <br>
+                Smart Cattle Management System
+
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>

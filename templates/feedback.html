@@ -1,0 +1,156 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+    .feedback-container {
+        max-width: 950px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .feedback-card {
+        background: white;
+        padding: 25px;
+        margin-bottom: 25px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    }
+
+    .feedback-card h2 {
+        color: #246b35;
+        margin-bottom: 20px;
+    }
+
+    .feedback-form input,
+    .feedback-form select,
+    .feedback-form textarea {
+        width: 100%;
+        padding: 12px;
+        margin: 8px 0 18px;
+        border: 1px solid #ccc;
+        border-radius: 7px;
+        box-sizing: border-box;
+    }
+
+    .feedback-form button {
+        background: #246b35;
+        color: white;
+        border: none;
+        padding: 12px 22px;
+        border-radius: 7px;
+        cursor: pointer;
+    }
+
+    .feedback-item {
+        border: 1px solid #ddd;
+        padding: 18px;
+        margin-top: 15px;
+        border-radius: 8px;
+    }
+
+    .feedback-status {
+        font-weight: bold;
+        color: #246b35;
+    }
+
+    .admin-reply {
+        background: #e8f5e9;
+        padding: 12px;
+        margin-top: 12px;
+        border-radius: 7px;
+    }
+</style>
+
+<div class="feedback-container">
+
+    <div class="feedback-card">
+        <h2>📝 Submit Feedback</h2>
+
+        <form method="POST" class="feedback-form">
+
+            <label>Feedback Category</label>
+            <select name="category" required>
+                <option value="">Select Category</option>
+                <option value="Website Issue">Website Issue</option>
+                <option value="AI Detection">AI Detection</option>
+                <option value="Health Records">Health Records</option>
+                <option value="Emergency Support">Emergency Support</option>
+                <option value="Suggestion">Suggestion</option>
+                <option value="Other">Other</option>
+            </select>
+
+            <label>Subject</label>
+            <input
+                type="text"
+                name="subject"
+                placeholder="Enter feedback subject"
+                maxlength="150"
+                required
+            >
+
+            <label>Your Feedback</label>
+            <textarea
+                name="message"
+                rows="5"
+                placeholder="Write your feedback here..."
+                required
+            ></textarea>
+
+            <button type="submit">Submit Feedback</button>
+
+        </form>
+    </div>
+
+    <div class="feedback-card">
+        <h2>📋 My Feedback History</h2>
+
+        {% if feedback_records %}
+
+            {% for item in feedback_records %}
+
+                <div class="feedback-item">
+
+                    <h3>{{ item.subject }}</h3>
+
+                    <p><strong>Category:</strong> {{ item.category }}</p>
+
+                    <p>{{ item.message }}</p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        <span class="feedback-status">
+                            {{ item.status }}
+                        </span>
+                    </p>
+
+                    <p>
+                        <strong>Submitted:</strong>
+                        {{ item.created_at }}
+                    </p>
+
+                    {% if item.admin_reply %}
+                        <div class="admin-reply">
+                            <strong>Admin Reply:</strong>
+                            <p>{{ item.admin_reply }}</p>
+                        </div>
+                    {% else %}
+                        <p>Waiting for admin response.</p>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>You haven't submitted any feedback yet.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

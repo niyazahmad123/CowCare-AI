@@ -1,0 +1,746 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>COWCARE AI Dashboard</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+/* ==========================================
+   COWCARE AI - PREMIUM IPHONE LIQUID GLASS
+   Admin and Owner Dashboard
+========================================== */
+
+/* THEME VARIABLES */
+
+body.admin-theme {
+    --primary: #08785b;
+    --secondary: #087e83;
+    --background: #dcefe7;
+    --card-bg: rgba(255,255,255,0.45);
+    --text: #173b35;
+    --accent: #d7f0e5;
+}
+
+body.owner-theme {
+    --primary: #08785b;
+    --secondary: #087e83;
+    --background: #dcefe7;
+    --card-bg: rgba(255,255,255,0.45);
+    --text: #173b35;
+    --accent: #d7f0e5;
+}
+
+/* PAGE BACKGROUND */
+
+html {
+    min-height: 100%;
+}
+
+body.admin-theme,
+body.owner-theme {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+
+    background:
+        radial-gradient(
+            circle at 10% 15%,
+            rgba(255,255,255,0.95),
+            transparent 32%
+        ),
+        radial-gradient(
+            circle at 90% 25%,
+            rgba(102,211,158,0.38),
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at 50% 100%,
+            rgba(132,220,165,0.42),
+            transparent 42%
+        ),
+        linear-gradient(
+            135deg,
+            #e8f7ef,
+            #b9e1cf,
+            #e3f4e9
+        ) !important;
+
+    background-attachment: fixed !important;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* HEADER - LIQUID GLASS */
+
+body.admin-theme header,
+body.owner-theme header {
+    background:
+        linear-gradient(
+            120deg,
+            rgba(0,83,59,0.88),
+            rgba(0,135,111,0.76)
+        ) !important;
+
+    color: white !important;
+    text-align: center;
+    padding: 25px;
+
+    margin: 12px 18px;
+    border-radius: 28px;
+
+    border: 1px solid rgba(255,255,255,0.8) !important;
+
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+
+    box-shadow:
+        0 12px 35px rgba(0,80,60,0.18),
+        inset 0 1px 3px rgba(255,255,255,0.55);
+
+    position: relative;
+    overflow: hidden;
+}
+
+body.admin-theme header::before,
+body.owner-theme header::before {
+    content: "";
+    position: absolute;
+    top: -70%;
+    left: -10%;
+    width: 120%;
+    height: 150%;
+
+    background: radial-gradient(
+        ellipse,
+        rgba(255,255,255,0.20),
+        transparent 65%
+    );
+
+    pointer-events: none;
+}
+
+body.admin-theme header h1,
+body.owner-theme header h1 {
+    position: relative;
+    font-size: 34px;
+    letter-spacing: 1px;
+}
+
+body.admin-theme header p,
+body.owner-theme header p {
+    position: relative;
+}
+
+/* USER INFORMATION PANEL */
+
+.user-info {
+    text-align: right;
+    padding: 15px 5%;
+    color: #176b3a;
+    font-weight: bold;
+}
+
+body.admin-theme .user-info,
+body.owner-theme .user-info {
+    background: rgba(255,255,255,0.48) !important;
+
+    margin: 12px 18px;
+    border-radius: 22px;
+
+    border: 1px solid rgba(255,255,255,0.85);
+
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+
+    box-shadow:
+        0 6px 20px rgba(30,90,65,0.08),
+        inset 0 1px 2px rgba(255,255,255,0.8);
+}
+
+/* ROLE LABEL */
+
+.role-label {
+    display: inline-block;
+    background: rgba(255,255,255,0.65);
+    color: #176b3a;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    margin-top: 8px;
+
+    border: 1px solid rgba(255,255,255,0.8);
+}
+
+/* LOGOUT BUTTON */
+
+.logout-btn {
+    background: linear-gradient(
+        135deg,
+        #0b9b70,
+        #08704f
+    ) !important;
+
+    color: white !important;
+    padding: 10px 20px;
+    border-radius: 17px;
+    text-decoration: none;
+    margin-left: 12px;
+    display: inline-block;
+
+    border: 1px solid rgba(255,255,255,0.7);
+
+    box-shadow:
+        0 5px 15px rgba(0,80,60,0.18),
+        inset 0 1px 2px rgba(255,255,255,0.4);
+
+    transition: all 0.3s ease;
+}
+
+.logout-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(0,80,60,0.25);
+}
+
+/* NAVIGATION - GLASS PANEL */
+
+body.admin-theme nav,
+body.owner-theme nav {
+    background: rgba(0,112,108,0.80) !important;
+
+    padding: 17px;
+    text-align: center;
+
+    margin: 12px 18px;
+    border-radius: 25px;
+
+    border: 1px solid rgba(255,255,255,0.8);
+
+    backdrop-filter: blur(25px);
+    -webkit-backdrop-filter: blur(25px);
+
+    box-shadow:
+        0 9px 28px rgba(0,80,75,0.16),
+        inset 0 1px 3px rgba(255,255,255,0.35);
+}
+
+body.admin-theme nav a,
+body.owner-theme nav a {
+    color: white !important;
+    text-decoration: none;
+    font-weight: bold;
+
+    margin: 5px 7px;
+    padding: 10px 13px;
+
+    display: inline-block;
+    border-radius: 15px;
+
+    transition: all 0.3s ease;
+}
+
+body.admin-theme nav a:hover,
+body.owner-theme nav a:hover {
+    background: rgba(255,255,255,0.24);
+    transform: translateY(-3px);
+    text-decoration: none;
+}
+
+/* NOTIFICATION BADGE */
+
+.notification-badge {
+    background: #ff405b;
+    color: white;
+    border-radius: 20px;
+    padding: 3px 7px;
+    font-size: 11px;
+}
+
+/* MAIN CONTENT */
+
+body.admin-theme main,
+body.owner-theme main {
+    padding: 30px 5%;
+}
+
+.dashboard-heading {
+    margin-bottom: 25px;
+}
+
+.dashboard-heading h2 {
+    color: #174d3a;
+    font-size: 27px;
+    font-weight: 700;
+}
+
+.dashboard-heading p {
+    color: #315b4b;
+    font-size: 16px;
+}
+
+/* DASHBOARD CARDS CONTAINER */
+
+body.admin-theme .cards,
+body.owner-theme .cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+}
+
+/* LIQUID GLASS CARDS */
+
+body.admin-theme main .cards .card,
+body.owner-theme main .cards .card {
+    display: block;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255,255,255,0.70),
+            rgba(225,255,240,0.36)
+        ) !important;
+
+    color: #173f32 !important;
+
+    border: 1px solid rgba(255,255,255,0.92) !important;
+    border-top: 1px solid rgba(255,255,255,0.95) !important;
+
+    border-radius: 26px !important;
+
+    padding: 26px;
+
+    text-decoration: none;
+
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+
+    box-shadow:
+        0 10px 30px rgba(35,90,70,0.12),
+        inset 0 1px 3px rgba(255,255,255,0.95),
+        inset 0 -1px 2px rgba(255,255,255,0.3);
+
+    transition:
+        transform 0.35s ease,
+        box-shadow 0.35s ease,
+        background 0.35s ease;
+
+    position: relative;
+    overflow: hidden;
+}
+
+/* CARD GLOSSY REFLECTION */
+
+body.admin-theme .cards .card::before,
+body.owner-theme .cards .card::before {
+    content: "";
+    position: absolute;
+
+    top: 0;
+    left: -120%;
+
+    width: 65%;
+    height: 100%;
+
+    background: linear-gradient(
+        110deg,
+        transparent,
+        rgba(255,255,255,0.38),
+        transparent
+    );
+
+    transform: skewX(-20deg);
+    transition: left 0.7s ease;
+
+    pointer-events: none;
+}
+
+body.admin-theme .cards .card:hover::before,
+body.owner-theme .cards .card:hover::before {
+    left: 150%;
+}
+
+/* CARD HOVER */
+
+body.admin-theme main .cards .card:hover,
+body.owner-theme main .cards .card:hover {
+    transform: translateY(-7px);
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(255,255,255,0.85),
+            rgba(225,255,240,0.62)
+        ) !important;
+
+    box-shadow:
+        0 18px 40px rgba(30,90,65,0.19),
+        inset 0 1px 4px white;
+}
+
+/* CARD HEADINGS */
+
+body.admin-theme .cards .card h3,
+body.owner-theme .cards .card h3 {
+    color: #174d3a !important;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+body.admin-theme .cards .card p,
+body.owner-theme .cards .card p {
+    color: #315b4b !important;
+    line-height: 1.6;
+}
+
+/* EMERGENCY ALERT */
+
+body.admin-theme main div[style*="border-left"],
+body.owner-theme main div[style*="border-left"] {
+    border-radius: 22px !important;
+
+    border-top: 1px solid rgba(255,255,255,0.85) !important;
+    border-right: 1px solid rgba(255,255,255,0.85) !important;
+    border-bottom: 1px solid rgba(255,255,255,0.85) !important;
+
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+
+    box-shadow:
+        0 8px 25px rgba(80,40,40,0.09),
+        inset 0 1px 2px rgba(255,255,255,0.8);
+}
+
+/* SMOOTH PAGE ANIMATION */
+
+@keyframes glassEntrance {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+body.admin-theme header,
+body.owner-theme header,
+body.admin-theme nav,
+body.owner-theme nav {
+    animation: glassEntrance 0.6s ease both;
+}
+
+body.admin-theme .cards .card,
+body.owner-theme .cards .card {
+    animation: glassEntrance 0.65s ease both;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+
+    body.admin-theme header,
+    body.owner-theme header,
+    body.admin-theme nav,
+    body.owner-theme nav,
+    body.admin-theme .user-info,
+    body.owner-theme .user-info {
+        margin: 8px;
+        border-radius: 18px;
+    }
+
+    body.admin-theme main,
+    body.owner-theme main {
+        padding: 20px 4%;
+    }
+
+    body.admin-theme .cards,
+    body.owner-theme .cards {
+        grid-template-columns: 1fr;
+    }
+
+    body.admin-theme .cards .card,
+    body.owner-theme .cards .card {
+        border-radius: 20px !important;
+        padding: 20px;
+    }
+
+    body.admin-theme nav a,
+    body.owner-theme nav a {
+        margin: 4px;
+        padding: 8px;
+    }
+
+    .user-info {
+        text-align: center;
+    }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+    body.admin-theme *,
+    body.owner-theme * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+    </style>
+</head>
+
+<body class="{{ 'admin-theme' if role == 'admin' else 'owner-theme' }}">
+
+    <!-- HEADER -->
+    <header>
+        <h1>🐄 COWCARE AI</h1>
+        <p>Smart Cow Breed & Health Management System</p>
+    </header>
+
+    <!-- USER INFORMATION -->
+    <div class="user-info">
+
+        Welcome, {{ username }}!
+
+        <span class="role-label">
+            {{ role | upper }}
+        </span>
+
+        <a href="{{ url_for('logout') }}" class="logout-btn">
+            Logout
+        </a>
+
+    </div>
+
+    <!-- NAVIGATION -->
+    <nav>
+
+        <a href="{{ url_for('dashboard') }}">Dashboard</a>
+
+        <a href="{{ url_for('predict') }}">AI Breed Detection</a>
+
+        <a href="{{ url_for('camera') }}">Camera Detection</a>
+
+        <a href="{{ url_for('cows') }}">All Cows</a>
+
+        <a href="{{ url_for('health') }}">Health Records</a>
+
+        <a href="{{ url_for('emergency') }}">Emergency</a>
+
+        {% if role == 'owner' %}
+
+            <a href="{{ url_for('veterinary_directory') }}">
+                Veterinary Directory
+            </a>
+
+            <a href="{{ url_for('owner_messages') }}">
+                Messages
+
+                {% if unread_messages > 0 %}
+                    <span class="notification-badge">
+                        {{ unread_messages }}
+                    </span>
+                {% endif %}
+            </a>
+
+        {% endif %}
+
+        {% if role == 'admin' %}
+
+            <a href="{{ url_for('veterinarians') }}">
+                Veterinary Management
+            </a>
+
+            <a href="{{ url_for('broadcast_messages') }}">
+                Broadcast Messages
+            </a>
+
+        {% endif %}
+
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+        <div class="dashboard-heading">
+
+            {% if role == 'admin' %}
+
+                <h2>🛡️ ADMIN CONTROL PANEL</h2>
+
+                <p>
+                    Manage COWCARE AI and monitor cattle management activities.
+                </p>
+
+            {% else %}
+
+                <h2>🐄 COW OWNER PORTAL</h2>
+
+                <p>
+                    Manage your cows and access their information.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        <!-- PRIORITY EMERGENCY ALERT -->
+
+        {% if critical_cases > 0 %}
+
+            <div style="background:#FDEBEC; color:#B42332;
+                        border-left:5px solid #DC3545;
+                        padding:12px 16px; border-radius:7px; margin:15px 0;">
+
+                🚨 <strong>CRITICAL ALERT:</strong>
+
+                {{ critical_cases }} critical emergency case(s) need immediate attention.
+
+                <a href="{{ url_for('emergency') }}"
+                   style="color:#B42332; font-weight:bold;">
+                    View Reports →
+                </a>
+
+            </div>
+
+        {% elif high_cases > 0 %}
+
+            <div style="background:#FFF0DF; color:#B85B0A;
+                        border-left:5px solid #E87516;
+                        padding:12px 16px; border-radius:7px; margin:15px 0;">
+
+                ⚠️ <strong>HIGH ALERT:</strong>
+
+                {{ high_cases }} high-priority emergency case(s) need attention.
+
+                <a href="{{ url_for('emergency') }}"
+                   style="color:#B85B0A; font-weight:bold;">
+                    View Reports →
+                </a>
+
+            </div>
+
+        {% elif medium_cases > 0 %}
+
+            <div style="background:#FFF8E8; color:#896515;
+                        border-left:5px solid #D6A43A;
+                        padding:12px 16px; border-radius:7px; margin:15px 0;">
+
+                ℹ️ <strong>MEDIUM ALERT:</strong>
+
+                {{ medium_cases }} medium-priority emergency case(s) are pending.
+
+                <a href="{{ url_for('emergency') }}"
+                   style="color:#896515; font-weight:bold;">
+                    View Reports →
+                </a>
+
+            </div>
+
+        {% endif %}
+
+        <!-- DASHBOARD CARDS -->
+
+        <div class="cards">
+
+            <!-- AI BREED DETECTION -->
+
+            <a href="{{ url_for('predict') }}" class="card">
+
+                <h3>🐄 AI Breed Detection</h3>
+
+                <p>
+                    Upload a cow image and identify its breed using AI.
+                </p>
+
+            </a>
+
+            <!-- CAMERA DETECTION -->
+
+            <a href="{{ url_for('camera') }}" class="card">
+
+                <h3>📷 Camera Detection</h3>
+
+                <p>
+                    Open your webcam and capture cow images.
+                </p>
+
+            </a>
+
+            <!-- ALL COWS -->
+
+            <a href="{{ url_for('cows') }}" class="card">
+
+                <h3>🐄 All Cows</h3>
+
+                {% if role == 'admin' %}
+
+                    <p>
+                        View registered cows across the system.
+                    </p>
+
+                {% else %}
+
+                    <p>
+                        View your registered cows.
+                    </p>
+
+                {% endif %}
+
+            </a>
+
+            <!-- HEALTH RECORDS -->
+
+            <a href="{{ url_for('health') }}" class="card">
+
+                <h3>❤️ Health Records</h3>
+
+                <p>
+                    View cattle health and vaccination information.
+                </p>
+
+            </a>
+
+            <!-- EMERGENCY -->
+
+            <a href="{{ url_for('emergency') }}" class="card">
+
+                <h3>🚨 Emergency Support</h3>
+
+                <p>
+                    Access cattle emergency information.
+                </p>
+
+            </a>
+
+            <!-- ADMIN ANALYTICS -->
+
+            {% if role == 'admin' %}
+
+                <a href="{{ url_for('farm_analytics') }}" class="card">
+
+                    <h3>📊 Farm Analytics</h3>
+
+                    <p>
+                        Explore cattle registration trends, breed distribution,
+                        emergency patterns and farm insights.
+                    </p>
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </main>
+
+</body>
+</html>

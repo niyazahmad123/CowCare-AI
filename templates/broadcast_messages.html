@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Broadcast Messages - COWCARE AI</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            background: #EDF2F8;
+            font-family: Arial, sans-serif;
+            color: #203047;
+        }
+
+        header {
+            background: #142D4E;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .message-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 18px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        button {
+            background: #087E8B;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #065F68;
+        }
+
+        .back-btn {
+            display: inline-block;
+            text-decoration: none;
+            background: #142D4E;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 7px;
+            margin-bottom: 20px;
+        }
+
+        .sent-message {
+            border-left: 5px solid #087E8B;
+            background: #F4F8FC;
+            padding: 18px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .flash-message {
+            padding: 12px;
+            background: #E5F4E8;
+            color: #176B3A;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>📢 COWCARE AI</h1>
+    <p>Admin Broadcast Messages</p>
+</header>
+
+<div class="container">
+
+    <a href="{{ url_for('dashboard') }}" class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash-message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- SEND BROADCAST -->
+    <div class="message-card">
+        <h2>📨 Send Message to All Cow Owners</h2>
+
+        <form method="POST">
+
+            <label><strong>Message Title</strong></label>
+            <input type="text" name="title"
+                   placeholder="Enter message title"
+                   required>
+
+            <label><strong>Message</strong></label>
+            <textarea name="message"
+                      placeholder="Write your announcement here..."
+                      required></textarea>
+
+            <button type="submit">
+                📢 Send to All Owners
+            </button>
+
+        </form>
+    </div>
+
+    <!-- SENT MESSAGES -->
+    <div class="message-card">
+        <h2>📋 Previously Sent Messages</h2>
+
+        {% if broadcasts %}
+
+            {% for broadcast in broadcasts %}
+
+                <div class="sent-message">
+
+                    <h3>{{ broadcast.title }}</h3>
+
+                    <p>{{ broadcast.message }}</p>
+
+                    <small>
+                        Sent on: {{ broadcast.created_at }}
+                    </small>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p>No broadcast messages have been sent yet.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+</body>
+</html>

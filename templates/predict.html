@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COWCARE AI - AI Breed Detection</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f7f2;
+            margin: 0;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 3px 15px #0002;
+        }
+
+        h1 { color: #26734d; }
+
+        .upload-box {
+            max-width: 500px;
+            margin: 25px auto;
+            padding: 30px;
+            background: #f3faf4;
+            border-radius: 12px;
+        }
+
+        button {
+            background: #26734d;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin: 15px;
+        }
+
+        button:hover {
+            background: #195c3b;
+        }
+
+        input { margin: 15px; }
+
+        img {
+            width: 100%;
+            max-width: 350px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .result {
+            background: #edf7ef;
+            padding: 20px;
+            margin-top: 25px;
+            border-radius: 12px;
+        }
+
+        .error { color: #b00020; }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>🐄 COWCARE AI</h1>
+    <h2>AI Breed Detection</h2>
+
+    <p>Upload an existing cow photograph to identify its breed.</p>
+
+    <div class="upload-box">
+        <h3>📁 Upload Cow Image</h3>
+
+        <form action="{{ url_for('predict') }}"
+              method="POST"
+              enctype="multipart/form-data">
+
+            <input type="file"
+                   name="cow_image"
+                   accept="image/*"
+                   required>
+
+            <br>
+
+            <button type="submit">Detect Breed</button>
+        </form>
+    </div>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if breed %}
+        <div class="result">
+            <h2>Prediction Result</h2>
+
+            <img src="{{ url_for('static', filename=image_path) }}"
+                 alt="Uploaded cow image">
+
+            <h3>Breed: {{ breed }}</h3>
+            <h3>Confidence: {{ confidence }}%</h3>
+        </div>
+    {% endif %}
+
+    <p>
+        <a href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+    </p>
+
+</div>
+</body>
+</html>
